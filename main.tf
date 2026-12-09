@@ -2,25 +2,25 @@ resource "aws_lb_target_group" "lb_target_groups" {
   for_each = var.lb_target_groups
 
   connection_termination             = each.value.connection_termination
-  target_control_port                = each.value.target_control_port
-  tags_all                           = each.value.tags_all
-  tags                               = each.value.tags
-  slow_start                         = each.value.slow_start
-  region                             = each.value.region
-  proxy_protocol_v2                  = each.value.proxy_protocol_v2
-  protocol_version                   = each.value.protocol_version
-  protocol                           = each.value.protocol
-  target_type                        = each.value.target_type
-  preserve_client_ip                 = each.value.preserve_client_ip
-  name_prefix                        = each.value.name_prefix
-  name                               = each.value.name
-  load_balancing_cross_zone_enabled  = each.value.load_balancing_cross_zone_enabled
-  load_balancing_anomaly_mitigation  = each.value.load_balancing_anomaly_mitigation
-  load_balancing_algorithm_type      = each.value.load_balancing_algorithm_type
-  lambda_multi_value_headers_enabled = each.value.lambda_multi_value_headers_enabled
-  ip_address_type                    = each.value.ip_address_type
   deregistration_delay               = each.value.deregistration_delay
+  ip_address_type                    = each.value.ip_address_type
+  lambda_multi_value_headers_enabled = each.value.lambda_multi_value_headers_enabled
+  load_balancing_algorithm_type      = each.value.load_balancing_algorithm_type
+  load_balancing_anomaly_mitigation  = each.value.load_balancing_anomaly_mitigation
+  load_balancing_cross_zone_enabled  = each.value.load_balancing_cross_zone_enabled
+  name                               = each.value.name
+  name_prefix                        = each.value.name_prefix
   port                               = each.value.port
+  preserve_client_ip                 = each.value.preserve_client_ip
+  protocol                           = each.value.protocol
+  protocol_version                   = each.value.protocol_version
+  proxy_protocol_v2                  = each.value.proxy_protocol_v2
+  region                             = each.value.region
+  slow_start                         = each.value.slow_start
+  tags                               = each.value.tags
+  tags_all                           = each.value.tags_all
+  target_control_port                = each.value.target_control_port
+  target_type                        = each.value.target_type
   vpc_id                             = each.value.vpc_id
 
   dynamic "health_check" {

@@ -55,25 +55,25 @@ EOT
 
   type = map(object({
     connection_termination             = optional(bool)
-    target_control_port                = optional(number)
-    tags_all                           = optional(map(string))
-    tags                               = optional(map(string))
-    slow_start                         = optional(number)
-    region                             = optional(string)
-    proxy_protocol_v2                  = optional(bool)
-    protocol_version                   = optional(string)
-    protocol                           = optional(string)
-    target_type                        = optional(string)
-    preserve_client_ip                 = optional(string)
-    name_prefix                        = optional(string)
-    name                               = optional(string)
-    load_balancing_cross_zone_enabled  = optional(string)
-    load_balancing_anomaly_mitigation  = optional(string)
-    load_balancing_algorithm_type      = optional(string)
-    lambda_multi_value_headers_enabled = optional(bool)
-    ip_address_type                    = optional(string)
     deregistration_delay               = optional(string)
+    ip_address_type                    = optional(string)
+    lambda_multi_value_headers_enabled = optional(bool)
+    load_balancing_algorithm_type      = optional(string)
+    load_balancing_anomaly_mitigation  = optional(string)
+    load_balancing_cross_zone_enabled  = optional(string)
+    name                               = optional(string)
+    name_prefix                        = optional(string)
     port                               = optional(number)
+    preserve_client_ip                 = optional(string)
+    protocol                           = optional(string)
+    protocol_version                   = optional(string)
+    proxy_protocol_v2                  = optional(bool)
+    region                             = optional(string)
+    slow_start                         = optional(number)
+    tags                               = optional(map(string))
+    tags_all                           = optional(map(string))
+    target_control_port                = optional(number)
+    target_type                        = optional(string)
     vpc_id                             = optional(string)
     health_check = optional(object({
       enabled             = optional(bool)
@@ -114,6 +114,38 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.lb_target_groups : (
+        v.load_balancing_algorithm_type == null || (contains(["round_robin", "least_outstanding_requests", "weighted_random"], v.load_balancing_algorithm_type))
+      )
+    ])
+    error_message = "must be one of: \"round_robin\", \"least_outstanding_requests\", \"weighted_random\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_target_groups : (
+        v.load_balancing_anomaly_mitigation == null || (contains(["on", "off"], v.load_balancing_anomaly_mitigation))
+      )
+    ])
+    error_message = "must be one of: \"on\", \"off\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_target_groups : (
+        v.load_balancing_cross_zone_enabled == null || (contains(["true", "false", "use_load_balancer_configuration"], v.load_balancing_cross_zone_enabled))
+      )
+    ])
+    error_message = "must be one of: \"true\", \"false\", \"use_load_balancer_configuration\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_target_groups : (
+        v.protocol_version == null || (contains([for v in ["GRPC", "HTTP1", "HTTP2"] : lower(v)], lower(v.protocol_version)))
+      )
+    ])
+    error_message = "must be one of: \"GRPC\", \"HTTP1\", \"HTTP2\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_target_groups : (
         v.slow_start == null || ((v.slow_start >= 0 && v.slow_start <= 0) || (v.slow_start >= 30 && v.slow_start <= 900))
       )
     ])
@@ -138,11 +170,27 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.lb_target_groups : (
+        v.target_failover == null || alltrue([for item in v.target_failover : (contains(["rebalance", "no_rebalance"], item.on_deregistration))])
+      )
+    ])
+    error_message = "must be one of: \"rebalance\", \"no_rebalance\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_target_groups : (
+        v.target_failover == null || alltrue([for item in v.target_failover : (contains(["rebalance", "no_rebalance"], item.on_unhealthy))])
+      )
+    ])
+    error_message = "must be one of: \"rebalance\", \"no_rebalance\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_target_groups : (
         v.target_health_state == null || alltrue([for item in v.target_health_state : (item.unhealthy_draining_interval == null || (item.unhealthy_draining_interval >= 0 && item.unhealthy_draining_interval <= 360000))])
       )
     ])
     error_message = "must be between 0 and 360000"
   }
-  # Note: 34 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 28 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
